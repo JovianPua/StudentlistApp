@@ -1,12 +1,23 @@
 const express = require("express");
 const mysql = require("mysql2");
 const bodyParser = require("body-parser");
-
+const multer = require("multer");
 const app = express();
 
 app.set("view engine", "ejs");
-
+app.use(express.static("public"));
 app.use(bodyParser.urlencoded({ extended: false }));
+
+// Set up multer for file uploads
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, 'public/images'); // Directory to save uploaded files
+    },
+    filename: (req, file, cb) => {
+        cb(null, file.originalname);
+    }
+});
+const upload = multer({ storage: storage });
 
 // MySQL Connection
 const connection = mysql.createConnection({
@@ -47,10 +58,16 @@ app.get("/student", (req, res) => {
 });
 
 // Insert Student
-app.post("/student", (req, res) => {
+app.post("/student", upload.single("image"), (req, res) => {
 
-    const { name, dob, contact, image } = req.body;
-
+    // const { name, dob, contact, image } = req.body;
+    const { name, dob, contact } = req.body;
+    let image;
+    if (req.file) {
+        image = req.file.filename; // Save only the filename
+    } else {
+        image = null;
+    }
     const sql = "INSERT INTO student(name,dob,contact,image) VALUES (?,?,?,?)";
 
     connection.query(sql, [name, dob, contact, image], (err, result) => {
@@ -107,9 +124,13 @@ app.get("/editStudent/:id", (req, res) => {
     });
 })
 
-app.post("/editStudent/:id", (req, res) => {
+app.post("/editStudent/:id", upload.single("image"), (req, res) => {
     const studentId = req.params.id;
     const { name, dob, contact, image } = req.body;
+    let image = req.body.currentImage; //retrieve current image filename
+    if (req.file) { //if new image is uploaded
+        image = req.file.filename; // set image to be new image filename
+    }
 
     const sql = "UPDATE student SET name = ?, dob = ?, contact = ?, image = ? WHERE studentId = ?";
 

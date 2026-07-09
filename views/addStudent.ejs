@@ -53,7 +53,7 @@
 
         <h2 class="text-center mb-4">Add New Student</h2>
 
-        <form action="/student" method="POST">
+        <form action="/student" method="POST" enctype="multipart/form-data">
 
             <div class="mb-3">
                 <label class="form-label">Student Name</label>
@@ -85,13 +85,13 @@
             </div>
 
             <div class="mb-3">
-                <label class="form-label">Image URL</label>
+                <label class="form-label">Image</label>
                 <input
-                    type="url"
-                    name="image"
+                    type="file"
                     class="form-control"
-                    placeholder="https://example.com/photo.jpg"
-                    required>
+                    id="image"
+                    name="image"
+                    accept="image/*">
             </div>
 
             <button class="btn btn-primary">
